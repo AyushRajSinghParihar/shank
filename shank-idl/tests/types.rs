@@ -77,6 +77,30 @@ fn type_invalid_single() {
 }
 
 #[test]
+fn type_valid_unit_struct() {
+    let file = fixtures_dir().join("valid_unit_struct.rs");
+    let idl = parse_file(file, &ParseIdlConfig::optional_program_address())
+        .expect("Parsing should not fail")
+        .expect("File contains IDL");
+
+    let expected_idl: Idl = serde_json::from_str(include_str!(
+        "./fixtures/types/valid_unit_struct.json"
+    ))
+    .unwrap();
+
+    assert_eq!(idl, expected_idl);
+}
+
+#[test]
+fn type_invalid_tuple_struct() {
+    let file = fixtures_dir().join("invalid_tuple_struct.rs");
+    let err = parse_file(file, &ParseIdlConfig::optional_program_address())
+        .expect_err("Tuple structs have unnamed fields");
+
+    assert!(format!("{:#}", err).contains("make sure they are all named"));
+}
+
+#[test]
 fn type_valid_maps() {
     let file = fixtures_dir().join("valid_multiple_maps.rs");
     let idl = parse_file(file, &ParseIdlConfig::optional_program_address())

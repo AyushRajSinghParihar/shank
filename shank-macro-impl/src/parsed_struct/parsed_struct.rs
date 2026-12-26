@@ -117,7 +117,9 @@ impl TryFrom<&ItemStruct> for ParsedStruct {
                 .filter(|f| !field_has_skip_attr(f))
                 .map(StructField::try_from)
                 .collect::<ParseResult<Vec<StructField>>>()?,
-            _ => {
+            // `struct Foo;` has no fields, same as `struct Foo {}`
+            syn::Fields::Unit => vec![],
+            syn::Fields::Unnamed(_) => {
                 return Err(ParseError::new_spanned(
                     &item.fields,
                     "failed to parse fields make sure they are all named",
